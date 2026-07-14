@@ -4,6 +4,9 @@ const ballsEl = document.getElementById("balls");
 const statusText = document.getElementById("statusText");
 const tipText = document.getElementById("tipText");
 const countText = document.getElementById("countText");
+const saveText = document.getElementById("saveText");
+
+const SUPABASE_DRAW_API = new URL("/api/lotto-draw", window.location.origin).toString();
 
 const tips = [
   "행운은 한 번에 오지 않아도, 숫자는 한 번에 뽑힙니다.",
@@ -31,9 +34,40 @@ function renderBalls(numbers) {
     const ball = document.createElement("div");
     ball.className = "ball";
     ball.textContent = number;
+    ball.dataset.tone = number % 5 === 0 ? "blue" : "";
     ball.style.animationDelay = `${index * 90}ms`;
     ballsEl.appendChild(ball);
   });
+}
+
+async function saveDraw(numbers, tip) {
+  saveText.textContent = "Supabase에 저장 중...";
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+  try {
+    const response = await fetch(SUPABASE_DRAW_API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        numbers,
+        tip,
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      const payload = await response.json().catch(() => null);
+      throw new Error(payload?.detail || payload?.error || "Supabase 저장에 실패했습니다.");
+    }
+
+    return response.json().catch(() => ({}));
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 function drawLottery() {
@@ -41,6 +75,7 @@ function drawLottery() {
   clearBtn.disabled = true;
   statusText.textContent = "추첨 중...";
   tipText.textContent = "공을 섞는 중입니다. 잠시만 기다려주세요.";
+  saveText.textContent = "";
 
   const numbers = shuffleNumbers();
   const selectedTip = tips[Math.floor(Math.random() * tips.length)];
@@ -50,8 +85,21 @@ function drawLottery() {
     statusText.textContent = "추첨 완료";
     tipText.textContent = selectedTip;
     countText.textContent = String(numbers.length);
-    drawBtn.disabled = false;
-    clearBtn.disabled = false;
+
+    saveDraw(numbers, selectedTip)
+      .then(() => {
+        saveText.textContent = "Supabase에 저장 완료";
+      })
+      .catch((error) => {
+        saveText.textContent =
+          error.name === "AbortError"
+            ? "저장 요청이 8초 안에 끝나지 않았습니다."
+            : error.message;
+      })
+      .finally(() => {
+        drawBtn.disabled = false;
+        clearBtn.disabled = false;
+      });
   }, 700);
 }
 
@@ -60,6 +108,7 @@ function clearLottery() {
   statusText.textContent = "아직 추첨 전입니다";
   tipText.textContent = "버튼을 눌러 오늘의 조합을 확인해보세요.";
   countText.textContent = "0";
+  saveText.textContent = "";
 }
 
 drawBtn.addEventListener("click", drawLottery);

@@ -256,6 +256,10 @@ button:disabled {
   color: var(--primary);
 }
 
+.ball[data-tone=""] {
+  background: rgba(255, 255, 255, 0.98);
+}
+
 .panel {
   margin-top: 24px;
   padding: 24px;
@@ -305,6 +309,15 @@ button:disabled {
   line-height: 1;
   font-weight: 600;
   color: var(--on-dark);
+}
+
+.save-text {
+  margin: 16px 0 0;
+  min-height: 1.43em;
+  color: var(--body-muted);
+  font-size: 13px;
+  line-height: 1.43;
+  letter-spacing: -0.12px;
 }
 
 .footer {
