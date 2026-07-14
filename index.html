@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>로또 추첨기</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="global-nav">
+      <div class="global-nav__inner">
+        <span class="brand">Lotto Studio</span>
+        <div class="nav-actions">
+          <button id="clearBtn" class="button-dark-utility">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="app">
+      <section class="tile tile--light hero">
+        <p class="eyebrow">Lotto number selector</p>
+        <h1>로또 추첨기</h1>
+        <p class="description">
+          1부터 45까지 숫자 중에서 중복 없이 6개를 뽑아드립니다.
+          한 번 누를 때마다 새로운 조합이 정렬된 상태로 나타납니다.
+        </p>
+
+        <div class="controls">
+          <button id="drawBtn" class="button-primary">추첨하기</button>
+          <span class="meta-chip">자동 정렬</span>
+          <span class="meta-chip">중복 없음</span>
+          <span class="meta-chip">실시간 애니메이션</span>
+        </div>
+      </section>
+
+      <section class="tile tile--dark machine" aria-live="polite">
+        <div class="machine-header">
+          <span class="section-label">당첨 번호</span>
+          <span id="statusText">아직 추첨 전입니다</span>
+        </div>
+
+        <div id="balls" class="balls" aria-label="추첨된 번호들"></div>
+
+        <div class="panel">
+          <div>
+            <p class="panel-label">보너스 팁</p>
+            <p id="tipText" class="panel-text">버튼을 눌러 오늘의 조합을 확인해보세요.</p>
+          </div>
+          <div class="panel-counter">
+            <span>총</span>
+            <strong id="countText">0</strong>
+            <span>개</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p class="footer-heading">Apple-style layout notes</p>
+        <p class="footer-text">
+          흰색, 파르망트, near-black만 사용하고, 인터랙션은 블루 버튼 하나로 통일했습니다.
+        </p>
+      </footer>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
